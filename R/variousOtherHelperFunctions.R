@@ -607,11 +607,13 @@ assessTemporalIndependence <- function(intable,
                                       !isTRUE(intable$independent))                                                 # not independent
     }
 
-    # subset to records before the next independent record
+    # subset to records from the current record up to before the next independent record
     if(xy < length(which_independent)){
-      which_records_to_group <- which_records_to_group[which_records_to_group < which_independent[xy + 1]] #which_records_to_group[which_records_to_group %in% seq(current_row, (which_independent[xy + 1] - 1))]
+      which_records_to_group <- which_records_to_group[which_records_to_group >= current_row &
+                                                       which_records_to_group < which_independent[xy + 1]]
     } else {
-      which_records_to_group <-  which_records_to_group[which_records_to_group <= nrow(intable)]   # which_records_to_group[which_records_to_group %in% seq(current_row, nrow(intable))]
+      which_records_to_group <- which_records_to_group[which_records_to_group >= current_row &
+                                                       which_records_to_group <= nrow(intable)]
     }
     
     if(hasArg(eventSummaryColumn)){
