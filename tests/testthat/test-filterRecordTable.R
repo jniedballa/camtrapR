@@ -139,3 +139,86 @@ testthat::describe("Input Validation", {
     )
   })
 })
+
+
+testthat::describe("Duplicate Records and n_images", {
+  
+  test_that("n_images is 1 per record when minDeltaTime = 0 and removeDuplicateRecords = FALSE", {
+    dup_table <- data.frame(
+      Station = "StationA",
+      Species = "PBE",
+      DateTimeOriginal = c("2009-04-21 00:40:00",
+                           "2009-04-21 00:40:00",
+                           "2009-04-21 00:40:00",
+                           "2009-04-21 01:00:00"),
+      FileName = c("img1.jpg", "img2.jpg", "img3.jpg", "img4.jpg"),
+      count = c(1, 2, 3, 4),
+      stringsAsFactors = FALSE
+    )
+    
+    res <- filterRecordTable(recordTable            = dup_table,
+                             minDeltaTime           = 0,
+                             stationCol             = "Station",
+                             removeDuplicateRecords = FALSE,
+                             timeZone               = "UTC",
+                             eventSummaryColumn     = "count",
+                             eventSummaryFunction   = "sum",
+                             quiet                  = TRUE)
+    
+    expect_equal(nrow(res), 4)
+    expect_equal(res$n_images, c(1, 1, 1, 1))
+    expect_equal(sum(res$n_images), nrow(res))
+    expect_equal(res$count_sum, c(1, 2, 3, 4))
+  })
+  
+  test_that("n_images is 1 per record for duplicate timestamps across stations and species", {
+    dup_table <- data.frame(
+      Station = c("StationA", "StationA", "StationA", "StationB", "StationB"),
+      Species = c("PBE", "PBE", "VTA", "PBE", "PBE"),
+      DateTimeOriginal = c("2009-04-21 00:40:00",
+                           "2009-04-21 00:40:00",
+                           "2009-04-21 00:40:00",
+                           "2009-04-21 01:00:00",
+                           "2009-04-21 01:00:00"),
+      FileName = c("img1.jpg", "img2.jpg", "img3.jpg", "img4.jpg", "img5.jpg"),
+      stringsAsFactors = FALSE
+    )
+    
+    res <- filterRecordTable(recordTable            = dup_table,
+                             minDeltaTime           = 0,
+                             stationCol             = "Station",
+                             removeDuplicateRecords = FALSE,
+                             timeZone               = "UTC",
+                             quiet                  = TRUE)
+    
+    expect_equal(nrow(res), 5)
+    expect_equal(res$n_images, rep(1, 5))
+    expect_equal(sum(res$n_images), nrow(res))
+  })
+  
+  test_that("n_images is 1 per record with camerasIndependent = TRUE and duplicate timestamps", {
+    dup_table <- data.frame(
+      Station = "StationA",
+      Camera = c("Cam1", "Cam2", "Cam1"),
+      Species = "PBE",
+      DateTimeOriginal = c("2009-04-21 00:40:00",
+                           "2009-04-21 00:40:00",
+                           "2009-04-21 00:40:00"),
+      FileName = c("img1.jpg", "img2.jpg", "img3.jpg"),
+      stringsAsFactors = FALSE
+    )
+    
+    res <- filterRecordTable(recordTable            = dup_table,
+                             minDeltaTime           = 0,
+                             stationCol             = "Station",
+                             cameraCol              = "Camera",
+                             camerasIndependent     = TRUE,
+                             removeDuplicateRecords = FALSE,
+                             timeZone               = "UTC",
+                             quiet                  = TRUE)
+    
+    expect_equal(nrow(res), 3)
+    expect_equal(res$n_images, c(1, 1, 1))
+    expect_equal(sum(res$n_images), nrow(res))
+  })
+})

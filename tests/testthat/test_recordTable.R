@@ -120,6 +120,7 @@ test_that("recordTable output has correct dimensions", {
 
 test_that("removeDuplicateRecords works", {
   expect_equal(anyDuplicated(rec_table3a[, c("Station", "Species", "DateTimeOriginal")]), 12)   # 12 duplicates
+  expect_equal(sum(rec_table3a$n_images), nrow(rec_table3a))
   expect_equal(anyDuplicated(rec_table3b[, c("Station", "Species", "DateTimeOriginal")]), 0)    # 0 duplicates
 })
 
